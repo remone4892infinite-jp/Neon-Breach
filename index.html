@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="低スペックPCでも軽快に動く、Windows / macOS / Linux 対応のJSON拡張型3DアリーナFPS。">
+  <title>NEON BREACH — ネオン・ブリーチ</title>
+  <link rel="icon" href="assets/favicon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" tabindex="0"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top-left">
+      <div class="stat-label">SCORE</div>
+      <div id="score" class="stat-value">0</div>
+      <div id="combo" class="combo hidden">×1</div>
+    </div>
+
+    <div class="hud-top-center">
+      <div class="wave-chip"><span id="wave-label">WAVE 01</span><span id="wave-total" class="wave-total">/ 10</span></div>
+      <div id="enemies-left" class="enemies-left">敵性反応 0</div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="minimap-frame">
+        <canvas id="minimap" width="176" height="176"></canvas>
+        <div id="minimap-label" class="minimap-label">STAGE 01</div>
+      </div>
+      <div id="fps" class="fps hidden">60 FPS</div>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="bar-row"><span class="bar-label">SHIELD</span><span id="shield-num" class="bar-num">50</span></div>
+      <div class="bar shield-bar"><div id="shield-fill" class="bar-fill"></div></div>
+      <div class="bar-row"><span class="bar-label">HP</span><span id="hp-num" class="bar-num">100</span></div>
+      <div class="bar health-bar"><div id="hp-fill" class="bar-fill"></div></div>
+    </div>
+
+    <div class="hud-bottom-right">
+      <div id="weapon-type" class="weapon-type">ピストル</div>
+      <div id="weapon-name" class="weapon-name">VECTOR-9</div>
+      <div class="ammo-row"><span id="ammo-mag" class="ammo-mag">12</span><span class="ammo-sep">/</span><span id="ammo-reserve" class="ammo-reserve">∞</span></div>
+      <div id="weapon-slots" class="weapon-slots"></div>
+    </div>
+
+    <div id="crosshair" class="crosshair">
+      <span class="ch-line ch-top"></span>
+      <span class="ch-line ch-bottom"></span>
+      <span class="ch-line ch-left"></span>
+      <span class="ch-line ch-right"></span>
+      <span class="ch-dot"></span>
+    </div>
+
+    <div id="hitmarker" class="hitmarker"><span></span><span></span><span></span><span></span></div>
+    <div id="damage-dir" class="damage-dir"><span></span></div>
+
+    <div id="reload-wrap" class="reload-wrap hidden">
+      <div class="reload-text">リロード中</div>
+      <div class="reload-track"><div id="reload-fill" class="reload-fill"></div></div>
+    </div>
+
+    <div id="wave-banner" class="wave-banner hidden">
+      <div id="wb-kicker" class="wb-kicker">WAVE 01</div>
+      <div id="wb-title" class="wb-title">接触</div>
+      <div id="wb-sub" class="wb-sub">4 体の敵性反応</div>
+    </div>
+
+    <div id="intermission" class="intermission hidden"><span>NEXT WAVE</span><strong id="intermission-time">6</strong></div>
+    <div id="tips" class="tips hidden"></div>
+    <div id="popups" class="popups"></div>
+    <div id="lowhp" class="lowhp"></div>
+    <div id="damage-flash" class="damage-flash"></div>
+    <div id="hint" class="hint hidden">クリックしてマウス操作を有効にしてください</div>
+  </div>
+
+  <div id="fade" class="fade"></div>
+
+  <div id="loading" class="screen active loading-screen">
+    <div class="loading-inner">
+      <div class="loading-logo">NEON<span>BREACH</span></div>
+      <div class="loading-bar"><div id="loading-fill"></div></div>
+      <div id="loading-text" class="loading-text">システム起動中...</div>
+    </div>
+  </div>
+
+  <div id="menu" class="screen menu-screen">
+    <div class="menu-shade"></div>
+    <div class="menu-content">
+      <header class="menu-header">
+        <div class="eyebrow"><span class="eyebrow-line"></span>TACTICAL COMBAT SIMULATION // STAGE 01</div>
+        <h1 class="logo"><span class="logo-neon">NEON</span><span class="logo-breach">BREACH</span></h1>
+        <div class="logo-sub">ネオン・ブリーチ <span class="logo-divider">/</span> 3D ARENA FPS</div>
+      </header>
+
+      <div class="menu-body">
+        <nav class="menu-nav">
+          <button id="btn-start" class="btn btn-primary"><span class="btn-index">01</span>ミッション開始</button>
+          <button id="btn-levels" class="btn"><span class="btn-index">02</span>ステージ選択</button>
+          <button id="btn-settings" class="btn"><span class="btn-index">03</span>設定</button>
+          <button id="btn-controls" class="btn"><span class="btn-index">04</span>操作方法</button>
+        </nav>
+
+        <aside class="menu-card">
+          <div class="card-kicker">CURRENT STAGE</div>
+          <div id="menu-level-code" class="card-code">STAGE 01</div>
+          <h2 id="menu-level-name">ネオン訓練場</h2>
+          <p id="menu-level-desc"></p>
+          <div class="card-meta">
+            <div><span>WAVES</span><strong id="menu-wave-count">10</strong></div>
+            <div><span>WEAPONS</span><strong id="menu-weapon-count">3</strong></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="menu-footer">
+        <div class="menu-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動 <span class="dot">•</span> マウス 視点 <span class="dot">•</span> 左クリック 射撃</div>
+        <div class="menu-version">v1.0.0 // PC & RASPBERRY PI</div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="levelselect" class="screen panel-screen">
+    <div class="panel">
+      <div class="panel-head">
+        <div><div class="panel-kicker">SELECT STAGE</div><h2>ステージ選択</h2></div>
+        <button class="btn btn-small btn-close" data-back="menu">戻る</button>
+      </div>
+      <div id="level-cards" class="level-cards"></div>
+    </div>
+  </div>
+
+  <div id="settings" class="screen panel-screen">
+    <div class="panel">
+      <div class="panel-head">
+        <div><div class="panel-kicker">CONFIGURATION</div><h2>設定</h2></div>
+        <button class="btn btn-small btn-close" data-back="menu">戻る</button>
+      </div>
+      <div class="settings-grid">
+        <label class="setting"><span>マウス感度 <em id="sens-val">1.00</em></span><input id="set-sens" type="range" min="0.2" max="2.5" step="0.05" value="1"></label>
+        <label class="setting"><span>視野角 (FOV) <em id="fov-val">76</em></span><input id="set-fov" type="range" min="60" max="100" step="1" value="76"></label>
+        <label class="setting"><span>描画品質</span>
+          <select id="set-quality">
+            <option value="auto">自動（おすすめ）</option>
+            <option value="high">高</option>
+            <option value="medium">中</option>
+            <option value="low">低（軽量）</option>
+          </select>
+        </label>
+        <label class="setting"><span>解像度スケール <em id="scale-val">75%</em></span><input id="set-scale" type="range" min="50" max="100" step="5" value="75"></label>
+        <label class="setting"><span>音量 <em id="vol-val">75%</em></span><input id="set-vol" type="range" min="0" max="100" step="5" value="75"></label>
+        <label class="setting setting-check"><span>FPS表示</span><input id="set-fps" type="checkbox"></label>
+        <label class="setting setting-check"><span>Y軸反転</span><input id="set-invert" type="checkbox"></label>
+      </div>
+      <div class="settings-note">設定はこのブラウザに自動保存されます。低性能環境では「自動」または「低」がおすすめです。</div>
+    </div>
+  </div>
+
+  <div id="controls" class="screen panel-screen">
+    <div class="panel">
+      <div class="panel-head">
+        <div><div class="panel-kicker">CONTROLS</div><h2>操作方法</h2></div>
+        <button class="btn btn-small btn-close" data-back="menu">戻る</button>
+      </div>
+      <div class="controls-grid">
+        <div class="control-item"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>移動</span></div>
+        <div class="control-item"><span class="keys"><kbd>マウス</kbd></span><span>視点</span></div>
+        <div class="control-item"><span class="keys"><kbd>左クリック</kbd></span><span>射撃</span></div>
+        <div class="control-item"><span class="keys"><kbd>右クリック</kbd></span><span>エイム（ズーム）</span></div>
+        <div class="control-item"><span class="keys"><kbd>R</kbd></span><span>リロード</span></div>
+        <div class="control-item"><span class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span><span>武器切替</span></div>
+        <div class="control-item"><span class="keys"><kbd>ホイール</kbd></span><span>武器切替</span></div>
+        <div class="control-item"><span class="keys"><kbd>Shift</kbd></span><span>スプリント</span></div>
+        <div class="control-item"><span class="keys"><kbd>Space</kbd></span><span>ジャンプ</span></div>
+        <div class="control-item"><span class="keys"><kbd>Esc</kbd></span><span>ポーズ / マウス解除</span></div>
+        <div class="control-item"><span class="keys"><kbd>F3</kbd></span><span>デバッグ表示</span></div>
+      </div>
+      <div class="controls-note">ゲーム中にEscを押すとポーズします。再開するには「再開」をクリックしてください。</div>
+    </div>
+  </div>
+
+  <div id="pause" class="screen pause-screen">
+    <div class="pause-panel">
+      <div class="panel-kicker">SYSTEM PAUSED</div>
+      <h2>ポーズ</h2>
+      <div class="pause-stats"><span>SCORE <strong id="pause-score">0</strong></span><span>WAVE <strong id="pause-wave">1</strong></span></div>
+      <button id="btn-resume" class="btn btn-primary">再開</button>
+      <button id="btn-pause-settings" class="btn">設定</button>
+      <button id="btn-quit" class="btn btn-danger">タイトルへ戻る</button>
+    </div>
+  </div>
+
+  <div id="gameover" class="screen result-screen">
+    <div class="result-panel">
+      <div class="panel-kicker danger">SIGNAL LOST</div>
+      <h2 class="result-title">ゲームオーバー</h2>
+      <p class="result-sub">訓練は失敗しました。装備を確認して再挑戦してください。</p>
+      <div class="result-stats">
+        <div><span>SCORE</span><strong id="go-score">0</strong></div>
+        <div><span>WAVE</span><strong id="go-wave">0</strong></div>
+        <div><span>KILLS</span><strong id="go-kills">0</strong></div>
+        <div><span>ACCURACY</span><strong id="go-acc">0%</strong></div>
+      </div>
+      <div class="result-actions"><button id="btn-retry" class="btn btn-primary">リトライ</button><button id="btn-go-menu" class="btn">タイトルへ</button></div>
+    </div>
+  </div>
+
+  <div id="victory" class="screen result-screen">
+    <div class="result-panel victory">
+      <div class="panel-kicker">STAGE CLEARED</div>
+      <h2 class="result-title">ミッション完了</h2>
+      <p class="result-sub">すべてのウェーブを突破しました。お見事です。</p>
+      <div class="result-stats">
+        <div><span>SCORE</span><strong id="vi-score">0</strong></div>
+        <div><span>KILLS</span><strong id="vi-kills">0</strong></div>
+        <div><span>ACCURACY</span><strong id="vi-acc">0%</strong></div>
+        <div><span>TIME</span><strong id="vi-time">0:00</strong></div>
+      </div>
+      <div class="result-actions"><button id="btn-again" class="btn btn-primary">もう一度</button><button id="btn-victory-menu" class="btn">タイトルへ</button></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<noscript><div class="noscript">このゲームを遊ぶには JavaScript を有効にしてください。</div></noscript>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.js"
+  }
+}
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

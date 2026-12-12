@@ -1,0 +1,95 @@
+{
+  "waves": [
+    {
+      "name": "接触",
+      "groups": [
+        { "enemy": "scout", "count": 4 }
+      ],
+      "spawnInterval": 1.0,
+      "maxAlive": 5
+    },
+    {
+      "name": "群れ",
+      "groups": [
+        { "enemy": "scout", "count": 7 }
+      ],
+      "spawnInterval": 0.85,
+      "maxAlive": 6
+    },
+    {
+      "name": "監視",
+      "groups": [
+        { "enemy": "scout", "count": 5 },
+        { "enemy": "sentry", "count": 2 }
+      ],
+      "spawnInterval": 0.8,
+      "maxAlive": 6
+    },
+    {
+      "name": "包囲",
+      "groups": [
+        { "enemy": "scout", "count": 7 },
+        { "enemy": "sentry", "count": 3 }
+      ],
+      "spawnInterval": 0.7,
+      "maxAlive": 7
+    },
+    {
+      "name": "重装",
+      "groups": [
+        { "enemy": "scout", "count": 4 },
+        { "enemy": "brute", "count": 2 }
+      ],
+      "spawnInterval": 0.8,
+      "maxAlive": 6
+    },
+    {
+      "name": "掃討",
+      "groups": [
+        { "enemy": "scout", "count": 9 },
+        { "enemy": "sentry", "count": 2 }
+      ],
+      "spawnInterval": 0.6,
+      "maxAlive": 8
+    },
+    {
+      "name": "鉄槌",
+      "groups": [
+        { "enemy": "brute", "count": 3 },
+        { "enemy": "sentry", "count": 3 }
+      ],
+      "spawnInterval": 0.7,
+      "maxAlive": 7
+    },
+    {
+      "name": "混成",
+      "groups": [
+        { "enemy": "scout", "count": 8 },
+        { "enemy": "sentry", "count": 4 },
+        { "enemy": "brute", "count": 1 }
+      ],
+      "spawnInterval": 0.55,
+      "maxAlive": 9
+    },
+    {
+      "name": "殲滅",
+      "groups": [
+        { "enemy": "scout", "count": 7 },
+        { "enemy": "sentry", "count": 5 },
+        { "enemy": "brute", "count": 3 }
+      ],
+      "spawnInterval": 0.5,
+      "maxAlive": 10
+    },
+    {
+      "name": "突破",
+      "groups": [
+        { "enemy": "scout", "count": 10 },
+        { "enemy": "sentry", "count": 6 },
+        { "enemy": "brute", "count": 5 }
+      ],
+      "spawnInterval": 0.45,
+      "maxAlive": 12
+    }
+  ]
+}
